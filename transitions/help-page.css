@@ -13,16 +13,17 @@
 
 ::view-transition-group(.help-index) { --help-offset: -8px; }
 
-/* A matching topic may be outside the viewport after scroll restoration. */
+/* Each page has just one snapshot. Without :only-child WebKit can run both
+   animations on the same group. Paired titles keep their native interpolation. */
 ::view-transition-old(.help-title):only-child,
-::view-transition-old(.help-index),
-::view-transition-old(.help-page) {
+::view-transition-old(.help-index):only-child,
+::view-transition-old(.help-page):only-child {
   animation: help-leave 100ms ease-out both;
 }
 
 ::view-transition-new(.help-title):only-child,
-::view-transition-new(.help-index),
-::view-transition-new(.help-page) {
+::view-transition-new(.help-index):only-child,
+::view-transition-new(.help-page):only-child {
   animation: help-enter 200ms var(--help-ease) 95ms both;
 }
 
