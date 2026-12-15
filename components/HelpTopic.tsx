@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getHelpTopic } from '@/lib/source';
+import { TopicTitle } from './HelpPage';
 
 export default function HelpTopic({ slug }: { slug: string }) {
   const topic = getHelpTopic(slug);
@@ -12,5 +13,9 @@ export default function HelpTopic({ slug }: { slug: string }) {
     );
   }
 
-  return <Link className="home-topic" href={topic.url}>{topic.title}</Link>;
+  return (
+    <Link className="home-topic" href={topic.url}>
+      <TopicTitle slug={slug}>{topic.title}</TopicTitle>
+    </Link>
+  );
 }

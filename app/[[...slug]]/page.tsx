@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import type { ComponentProps } from 'react';
+import { HelpPage, TopicTitle } from '@/components/HelpPage';
+import { HomeLink } from '@/components/HomeNavigation';
 import SearchButton from '@/components/SearchButton';
 import CopyLinkButton from '@/components/CopyLinkButton';
 import DocParagraph from '@/components/DocParagraph';
@@ -14,6 +17,18 @@ import InlineImagePreviewTag from '@/components/InlineImagePreviewTag';
 import { InlineTextPreviewTag } from '@/components/sql-preview';
 
 type Props = { params: Promise<{ slug?: string[] }> };
+
+function DocLink({ href, ...props }: ComponentProps<'a'>) {
+  if (href?.startsWith('/') && !href.startsWith('//') && props.download == null) {
+    if (href === '/') return <HomeLink {...props} />;
+
+    // Look up the canonical path but keep the original query and fragment on the link.
+    const path = href.split(/[?#]/, 1)[0].replace(/\/$/, '') || '/';
+    if (source.getPageByHref(path)) return <Link href={href} {...props} />;
+  }
+  return <a href={href} {...props} />;
+}
+
 export const dynamicParams = false;
 export function generateStaticParams() { return source.generateParams(); }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -44,15 +59,15 @@ export default async function Page({ params }: Props) {
   const Content = page.data.body;
   const isHome = page.slugs.length === 0;
   return (
-    <main className="mx-auto w-full max-w-[560px] px-6 pt-6 pb-12 font-sans antialiased">
+    <HelpPage isHome={isHome} className="mx-auto w-full max-w-[560px] px-6 pt-6 pb-12 font-sans antialiased">
       <nav aria-label="帮助导航" className={`${isHome ? 'mb-6' : 'mb-8'} flex items-center justify-between gap-4`}>
         {!isHome && (
-          <Link href="/" className={iconButtonClass} aria-label="返回帮助首页">
+          <HomeLink className={iconButtonClass} aria-label="返回帮助首页">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points="9 14 4 9 9 4" />
               <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
             </svg>
-          </Link>
+          </HomeLink>
         )}
         {isHome ? <SearchButton full /> : (
           <div className="relative flex items-center gap-3">
@@ -61,20 +76,23 @@ export default async function Page({ params }: Props) {
           </div>
         )}
       </nav>
-      {!isHome && <header className="mb-6 text-sm leading-relaxed text-[var(--color-text-heading)]">
-        <h1 className="font-normal">
-          {page.data.title}
-        </h1>
-      </header>}
+      {!isHome && (
+        <header className="mb-6 text-sm leading-relaxed text-[var(--color-text-heading)]">
+          <h1 className="font-normal">
+            <TopicTitle slug={page.slugs.join('/')}>{page.data.title}</TopicTitle>
+          </h1>
+        </header>
+      )}
       <article className={`markdown-body max-w-none${isHome ? ' home-body' : ''}`}>
-          <Content components={{
-            p: DocParagraph,
-            img: DocImage,
-            pre: DocCodeBlock,
-            BeforeAfterCompare,
-            InlineImagePreviewTag,
-            InlineTextPreviewTag,
-          }} />
+        <Content components={{
+          a: DocLink,
+          p: DocParagraph,
+          img: DocImage,
+          pre: DocCodeBlock,
+          BeforeAfterCompare,
+          InlineImagePreviewTag,
+          InlineTextPreviewTag,
+        }} />
       </article>
       <footer className="mt-12 text-sm leading-[1.8]">
         <a className="inline-flex items-center gap-2 text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-heading)] focus-visible:outline-2 focus-visible:outline-offset-4" href={`${repositoryUrl}/edit/${editBranch}/content/docs/${page.path}`} target="_blank" rel="noreferrer" aria-label="在 GitHub 编辑此页（新窗口打开）">
@@ -85,6 +103,6 @@ export default async function Page({ params }: Props) {
           在 GitHub 编辑此页
         </a>
       </footer>
-    </main>
+    </HelpPage>
   );
 }

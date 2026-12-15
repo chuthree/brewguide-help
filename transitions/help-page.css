@@ -1,0 +1,44 @@
+::view-transition {
+  pointer-events: none;
+  --help-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --help-offset: 8px;
+}
+
+/* Keep the browser's position and size interpolation for the shared text. */
+::view-transition-group(.help-title) {
+  z-index: 1;
+  animation-duration: 300ms;
+  animation-timing-function: var(--help-ease);
+}
+
+::view-transition-group(.help-index) { --help-offset: -8px; }
+
+/* A matching topic may be outside the viewport after scroll restoration. */
+::view-transition-old(.help-title):only-child,
+::view-transition-old(.help-index),
+::view-transition-old(.help-page) {
+  animation: help-leave 100ms ease-out both;
+}
+
+::view-transition-new(.help-title):only-child,
+::view-transition-new(.help-index),
+::view-transition-new(.help-page) {
+  animation: help-enter 200ms var(--help-ease) 95ms both;
+}
+
+@keyframes help-leave {
+  to { opacity: 0; transform: translateY(calc(var(--help-offset) / 2)); }
+}
+
+@keyframes help-enter {
+  from { opacity: 0; transform: translateY(var(--help-offset)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
