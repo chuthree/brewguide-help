@@ -123,6 +123,8 @@
   --color-fd-ring: var(--color-focus);
   --color-fd-overlay: var(--color-overlay);
 }
+html { scrollbar-gutter: stable both-edges; }
+html body[data-scroll-locked] { margin-right: 0 !important; --removed-body-scroll-bar-size: 0px; }
 body { background: var(--color-page); color: var(--color-text); }
 :where(a, button, [tabindex]):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
 
